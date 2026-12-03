@@ -410,7 +410,8 @@ MODULE obs_tme_grid_pdafomi
     use configuration, only: cfg_filter
     use mod_assimilation, only: filtertype
     use tgcm_pdaf_omi_obs_type_module, only: COORD_SPH_3D, COORD_CELL_IDX_3D
-    use grid_observation_module, only: get_ocoord_lon_lat_lev, get_ocoord_tiegcm_grid_cell_idx_lin
+    use grid_observation_module, only: get_ocoord_lon_lat_lev, get_ocoord_tiegcm_grid_cell_idx_lin, &
+                                       get_ocoord_tiegcm_grid_cell_idx_horizontal
     use quantity_info_module, only: LEVEL_MID, LEVEL_INT, LEVEL_NONE
     use quantity_computation_module, only: zg_mid_mean, zg_int_mean
 
@@ -448,14 +449,7 @@ MODULE obs_tme_grid_pdafomi
               call get_ocoord_tiegcm_grid_cell_idx_lin(zg_int_mean,LEVEL_INT,ocoord_p,this%tme_obs)
               call to_zonal_meridional_vertical(ocoord_p)
             case(LEVEL_NONE)
-              ! TODO horizontal-only localization is implemented for spherical
-              ! coordinates only. The cell index of a column-integrated
-              ! quantity would need a lon/lat-only variant of
-              ! get_ocoord_tiegcm_grid_cell_idx_lin, which derives the vertical
-              ! cell index from a level.
-              call shutdown('obs_tme_grid_init_coordinate_arrays: quantities without vertical'// &
-                            ' extent can only be localized in spherical coordinates'// &
-                            ' (localization_coord_sys=1). Observation: '//trim(this%name))
+              call get_ocoord_tiegcm_grid_cell_idx_horizontal(ocoord_p,this%tme_obs)
             case default
               ! without this the coordinates would silently stay uninitialized
               call shutdown('obs_tme_grid_init_coordinate_arrays: unhandled level of observation '//trim(this%name))

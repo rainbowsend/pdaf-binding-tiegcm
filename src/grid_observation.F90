@@ -953,4 +953,42 @@ module grid_observation_module
 
   end subroutine get_ocoord_tiegcm_grid_cell_idx_lin
 
+  !> Interpolates each observation grid point's horizontal geometric position to continuous TIE-GCM grid-cell-index coordinates.
+  subroutine get_ocoord_tiegcm_grid_cell_idx_horizontal(ocoord_p,obs,verbose)
+
+      ! tie-gcm
+      use cons_module, only: pi
+
+      ! intern
+      use cell_id_coordinate_system, only: longitude_to_cell_id_coordinate, latitude_to_cell_id_coordinate
+
+      implicit none
+
+      ! arguments
+      real, dimension(:,:), intent(inout) :: ocoord_p ! (ncoord, dim_obs_p)
+      type(reg_grid_dataset_group), intent(inout) :: obs
+      logical, intent(in), optional :: verbose
+
+      ! local
+      real, dimension(3,size(ocoord_p,dim=2)) :: ocoord_p_geom
+      integer :: i
+
+      call get_ocoord_lon_lat_lev(ocoord_p_geom,obs)
+      ocoord_p_geom(1:2,:) = ocoord_p_geom(1:2,:)/pi*180
+
+
+      ocoord_p(1,:) = longitude_to_cell_id_coordinate(ocoord_p_geom(1,:))
+      ocoord_p(2,:) = latitude_to_cell_id_coordinate(ocoord_p_geom(2,:))
+
+      if(present(verbose)) then
+        if(verbose) then
+          write(*,*) 'coordinates of observations w.r.t TIE-GCM grid  (lon lat) and geometric position (lon lat)'
+          do i  = lbound(ocoord_p,dim=2), ubound(ocoord_p,dim=2)
+            write(*,'(i6,a,2f6.2,a,2f9.1)') i, "|", ocoord_p(1:2,i),  "|", ocoord_p_geom(1:2,i)
+          end do
+        end if
+      end if
+
+  end subroutine
+
 end module grid_observation_module

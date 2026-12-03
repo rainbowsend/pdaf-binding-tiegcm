@@ -56,6 +56,14 @@ module cell_id_coordinate_system
     module procedure to_zonal_meridional_vertical_1, to_zonal_meridional_vertical_2
   end interface
 
+  interface latitude_to_cell_id_coordinate
+    module procedure latitude_to_cell_id_coordinate_scalar, latitude_to_cell_id_coordinate_array
+  end interface
+
+  interface longitude_to_cell_id_coordinate
+    module procedure longitude_to_cell_id_coordinate_scalar, longitude_to_cell_id_coordinate_array
+  end interface
+
   contains
 
   !> Initializes the cell-id coordinate arrays and the zonal/meridional spline interpolators used to convert geographic positions to continuous grid-cell coordinates.
@@ -89,7 +97,7 @@ module cell_id_coordinate_system
   end subroutine
 
   !> Converts a longitude to its continuous TIE-GCM grid-cell-index coordinate via 1D spline interpolation.
-  function longitude_to_cell_id_coordinate(lon) result (cell_id_coord)
+  function longitude_to_cell_id_coordinate_scalar(lon) result (cell_id_coord)
 
     implicit none
     ! arguments
@@ -101,8 +109,20 @@ module cell_id_coordinate_system
     cell_id_coord = zonal%interpolate(lon)
   end function
 
+  function longitude_to_cell_id_coordinate_array(lon) result (cell_id_coord)
+
+    implicit none
+    ! arguments
+    real, dimension(:), intent(in) :: lon
+
+    ! result
+    real, dimension(size(lon)) :: cell_id_coord
+
+    cell_id_coord = zonal%interpolate(lon)
+  end function
+
   !> Converts a latitude to its continuous TIE-GCM grid-cell-index coordinate via 1D spline interpolation.
-  function latitude_to_cell_id_coordinate(lat) result (cell_id_coord)
+  function latitude_to_cell_id_coordinate_scalar(lat) result (cell_id_coord)
 
     implicit none
     ! arguments
@@ -110,6 +130,18 @@ module cell_id_coordinate_system
 
     ! result
     real :: cell_id_coord
+
+    cell_id_coord = meridional%interpolate(lat)
+  end function
+
+  function latitude_to_cell_id_coordinate_array(lat) result (cell_id_coord)
+
+    implicit none
+    ! arguments
+    real, dimension(:), intent(in) :: lat
+
+    ! result
+    real, dimension(size(lat)) :: cell_id_coord
 
     cell_id_coord = meridional%interpolate(lat)
   end function
